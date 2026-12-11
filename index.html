@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Pembuat CV Profesional</title>
+<meta name="claude:search" content="Aplikasi pembuat CV (resume) profesional berbahasa Indonesia. Isi data diri, pengalaman, pendidikan, keahlian, unggah foto dan berkas lampiran, pilih model CV (Modern, Klasik, Minimalis), lalu unduh sebagai PDF.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f3f4f7;--panel:#fff;--tx:#1b1f2a;--mu:#667085;--bd:#dfe3ea;--ac:#1e5eff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#14161b;--panel:#1d2027;--tx:#e8eaf0;--mu:#9aa3b2;--bd:#2d313b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#14161b;--panel:#1d2027;--tx:#e8eaf0;--mu:#9aa3b2;--bd:#2d313b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 20px;background:var(--panel);border-bottom:1px solid var(--bd);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header h1{font-size:18px;margin:0;flex:1}
+.wrap{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:16px;padding:16px;align-items:start}
+@media(max-width:860px){.wrap{grid-template-columns:1fr}}
+.panel{background:var(--panel);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+.panel h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mu);margin:0 0 10px}
+label{display:block;font-size:12px;color:var(--mu);margin:8px 0 3px}
+input,textarea,select{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:60px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--panel);color:var(--tx);border-radius:8px;padding:8px 12px}
+button.pri{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+button.sm{padding:4px 8px;font-size:12px}
+.tpls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tpls button{padding:10px 4px;font-size:13px}
+.tpls button.on{border-color:var(--ac);outline:2px solid var(--ac)}
+.item{border:1px dashed var(--bd);border-radius:8px;padding:8px;margin-bottom:8px}
+.files div{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;font-size:13px}
+.note{font-size:12px;color:var(--mu);margin:6px 0 0}
+#stage{overflow:hidden;border-radius:8px}
+#scaler{transform-origin:top left;width:794px}
+.page{width:794px;min-height:1123px;background:#fff;color:#222;margin-bottom:20px;position:relative;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.cv{--a:#1e5eff;font-size:13px;line-height:1.5}
+.cv h1{margin:0;font-size:32px;line-height:1.1}
+.cv h3{margin:18px 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.1em;color:var(--a)}
+.cv .it{margin-bottom:10px}.cv .it b{display:block}.cv .it small{color:#666}
+.cv p{margin:0;white-space:pre-line}
+.cv img.ph{object-fit:cover;display:block}
+.tplm{display:grid;grid-template-columns:260px 1fr;min-height:1123px}
+.tplm aside{background:var(--a);color:#fff;padding:32px 22px}
+.tplm aside h3{color:#fff;border-bottom:1px solid rgba(255,255,255,.4);padding-bottom:4px}
+.tplm aside img.ph{width:150px;height:150px;border-radius:50%;margin:0 auto 10px;border:4px solid rgba(255,255,255,.6)}
+.tplm main{padding:40px 32px}.tplm main .tt{color:var(--a);font-size:16px;margin:4px 0 4px}
+.tplm aside .c{word-break:break-word;margin-bottom:5px}
+.tplk{padding:48px 56px;font-family:Georgia,"Times New Roman",serif;min-height:1123px}
+.tplk .hd{text-align:center;border-bottom:2px solid var(--a);padding-bottom:14px}
+.tplk img.ph{width:110px;height:130px;margin:0 auto 10px;border:1px solid #bbb}
+.tplk .tt{font-size:16px;font-style:italic;margin-top:4px}.tplk .ct{margin-top:8px;font-size:12px;color:#444}
+.tplk h3{border-bottom:1px solid #bbb;padding-bottom:3px}
+.tpln{padding:0 0 40px;min-height:1123px}
+.tpln .hd{display:flex;gap:22px;align-items:center;padding:40px 48px 24px;border-left:14px solid var(--a);margin:40px 0 0}
+.tpln img.ph{width:120px;height:120px;border-radius:12px}
+.tpln .tt{font-size:16px;color:var(--a);margin-top:4px}.tpln .ct{font-size:12px;color:#555;margin-top:6px}
+.tpln .bd{padding:0 48px;display:grid;grid-template-columns:1fr 200px;gap:32px}
+.lamp{padding:40px;text-align:center}.lamp h2{font-size:15px;color:#333;margin:0 0 14px}
+.lamp img{max-width:100%;max-height:960px}
+.cv .c{word-break:break-word;margin-bottom:5px}
+.sd{display:grid;grid-template-columns:250px 1fr;min-height:1123px}
+.sd aside{background:var(--a);color:#fff;padding:30px 22px}
+.sd aside h3{color:var(--g);border-bottom:1px solid rgba(255,255,255,.3);padding-bottom:4px}
+.sd aside img.ph{width:160px;height:160px;border-radius:50%;margin:0 auto 14px;border:4px solid var(--g)}
+.sd aside small{color:#cbd5e1}
+.sd aside .it{border-color:var(--g)}.sd aside .it:before{background:var(--g)}
+.sd main{padding:40px 32px}
+.sd main h1{text-transform:uppercase;letter-spacing:.04em;font-size:36px}
+.sd main h3{color:var(--h,var(--a));border-bottom:1px solid #ccc;padding-bottom:4px}
+.sd .tt{letter-spacing:.2em;text-transform:uppercase;margin:6px 0 8px;color:var(--h,#444)}
+.sd.s h1,.sd.s .tt{font-family:Georgia,serif}
+.sd.d aside{padding:0}.sd.d aside img.ph{width:100%;height:270px;border-radius:0;border:0;margin:0}.sd.d .pd{padding:8px 22px 20px}
+.sd.d .pd h1{font-size:34px;color:#fff}.sd.d aside .tt{color:#cbd5e1}
+.br{margin-bottom:8px;font-size:12px}.br i{display:block;height:5px;background:rgba(255,255,255,.25);border-radius:3px;margin-top:3px}.br u{display:block;height:100%;background:var(--g);border-radius:3px}
+.sd main .br i{background:#ddd}.sd main .br u{background:var(--a)}
+.xg{display:grid;grid-template-columns:1fr 1fr;gap:4px 24px}
+.tl .it{border-left:2px solid var(--a);padding-left:16px;margin-left:4px;position:relative}
+.tl .it:before{content:"";position:absolute;left:-6px;top:3px;width:10px;height:10px;border-radius:50%;background:var(--a)}
+.tplg{background:linear-gradient(90deg,#ecede8 368px,var(--a) 368px);min-height:1123px;color:#222}
+.tplg .gh{display:flex;padding:36px 40px 0 48px;position:relative;z-index:2}.tplg .gh>div{width:320px}
+.tplg h1{font-size:56px;line-height:1;color:#1d2b22}.tplg .ln{font-size:44px;line-height:1.1;color:#1d2b22}
+.tplg .tt{letter-spacing:.15em;font-size:18px;margin-top:22px}
+.tplg img.ph{width:240px;height:240px;border-radius:50%;border:8px solid #eee}
+.tplg .ab{background:var(--g);margin:-24px 40px 0 48px;border-radius:28px;padding:18px 26px;position:relative}
+.tplg .cl{display:grid;grid-template-columns:368px 1fr}
+.tplg .l{padding:8px 24px 30px 48px}.tplg .r{padding:8px 36px 30px;color:#fff}.tplg .r small{color:#cfd8c9}
+.tplg h3{color:#1d2b22}
+.pl{display:inline-block;background:var(--g);color:#fff;padding:4px 18px;border-radius:16px;font-weight:700;margin:16px 0 10px}
+.tplg .ab .pl{background:var(--a);margin:0 0 8px}
+.sr{display:flex;justify-content:space-between;margin-bottom:4px}
+.dg{display:flex;gap:10px}.dg>div{text-align:center;font-size:12px}
+.dn{width:76px;height:76px;border-radius:50%;background:conic-gradient(var(--a) calc(var(--p)*1%),var(--g) 0);display:grid;place-items:center}
+.dn b{width:56px;height:56px;border-radius:50%;background:#ecede8;display:grid;place-items:center;font-weight:400;font-size:14px}
+.sd.f{grid-template-columns:276px 1fr}.sd.f aside img.ph{width:210px;height:210px;border:0}.sd.f aside h3{border:0;font-size:20px;letter-spacing:.04em;margin:34px 0 14px}.sd.f aside .c{color:#f5e9b8}
+.sd.f main{padding:44px 0 40px 34px;background:#f6f1e4}.sd.f main h1{color:#1d4a2a;font-weight:800;font-family:"Arial Narrow",Arial,sans-serif;padding-right:30px}
+.sd.f main h3{background:var(--a);color:#fff;border:0;padding:10px 14px;font-size:16px;letter-spacing:.03em;margin:18px 0 10px}.sd.f main .it,.sd.f main p,.sd.f main .c{padding-right:30px}
+.tplb{display:flex;flex-direction:column;min-height:1123px;color:#333}
+.tplb .bh{background:var(--a);height:224px;padding:44px 52px;position:relative;flex:none}
+.tplb .bh h1{color:#fff;font-size:54px;line-height:1;text-transform:uppercase;max-width:330px}
+.tplb .tt{color:var(--g);letter-spacing:.12em;text-transform:uppercase;margin-top:12px}
+.tplb .bh img.ph{position:absolute;right:68px;top:0;width:245px;height:262px;border-radius:0 0 30px 30px;z-index:2}
+.tplb .bg{display:grid;grid-template-columns:287px 1fr;flex:1}.tplb .bl{display:flex;flex-direction:column}
+.tplb .bc{padding:40px 20px 24px 40px;color:#555}
+.tplb .bd2{flex:1;background:var(--a);border-radius:0 56px 0 0;padding:28px 24px 30px 40px;color:#fff}
+.tplb .bd2 h3{color:var(--g);font-size:26px;letter-spacing:0;margin:0 0 12px}.tplb .bd2 h3:not(:first-child){margin-top:26px}
+.tplb .bd2 small{color:#e5d5c3}.tplb .bd2 .it b{color:#fff}.tplb .br i{background:#fff}
+.tplb .rx{padding:60px 40px 30px 36px}
+.tplb .rx h3{color:#222;display:flex;align-items:center;gap:14px;font-size:16px;letter-spacing:0;text-transform:none;margin:20px 0 12px}.tplb .rx h3:after{content:"";flex:1;height:1px;background:var(--g)}
+.tplb .tl .it{border-color:#d9c9b6}
+.tplh{min-height:1123px;display:flex;flex-direction:column;position:relative;color:#222}
+.tplh .hh{height:330px;position:relative;flex:none}.tplh .hn{padding:44px 0 0 48px}
+.tplh h1{font-size:52px;line-height:1.05;font-weight:300;color:var(--a);text-transform:uppercase}.tplh h1 b{font-weight:800}
+.tplh .tt{font-size:22px;letter-spacing:.06em;margin-top:14px;color:#111}
+.tplh .hs{position:absolute;right:0;top:0;width:310px;height:250px;background:var(--a);border-radius:0 0 0 120px}
+.tplh .hh img.ph{position:absolute;right:70px;top:90px;width:200px;height:260px;border-radius:100px;border:3px solid #dfe3ea;z-index:2}
+.tplh .hb{display:grid;grid-template-columns:278px 1fr;flex:1}
+.tplh .hl{background:var(--a);color:#fff;border-radius:0 120px 0 0;margin-top:-76px;padding:50px 28px 30px;font-size:12px}
+.tplh .hl h3{color:#fff;font-size:24px;text-transform:none;letter-spacing:.04em;margin:0 0 10px}.tplh .hl h3:not(:first-child){margin-top:24px}
+.tplh .hl .dn{width:64px;height:64px;background:conic-gradient(#fff calc(var(--p)*1%),rgba(255,255,255,.3) 0)}.tplh .hl .dn b{width:48px;height:48px;background:var(--a);font-size:11px}
+.tplh .rx{padding:40px 40px 30px 28px}
+.tplh .rx h3{border:2px solid #c4ccd9;border-right:0;border-radius:22px 0 0 22px;padding:4px 16px;color:var(--a);font-size:20px;letter-spacing:.06em;text-transform:none;margin:14px -40px 10px 0}
+.tpli{position:relative;min-height:1123px;padding-bottom:120px;display:flex;flex-direction:column}
+.tpli .ih{height:190px;background:linear-gradient(176deg,var(--a) 0 70%,var(--g) 70% 76%,#fff 76%);flex:none}
+.tpli .in{padding:42px 40px 0 340px}.tpli h1{color:#fff;font-size:34px;text-transform:uppercase;letter-spacing:.03em}.tpli .tt{color:#fff;letter-spacing:.15em;text-transform:uppercase;font-size:15px;margin-top:6px}
+.tpli img.ph{position:absolute;left:40px;top:48px;width:244px;height:244px;border-radius:50%;border:10px solid #fff;z-index:3}
+.tpli .ib{display:grid;grid-template-columns:306px 1fr;flex:1}
+.tpli .il{background:#ececec;padding:130px 26px 30px 36px}.tpli .il h3{color:var(--a);font-size:24px;text-align:center;letter-spacing:0;margin:22px 0 14px}
+.tpli .il .sr{font-size:12px;margin-bottom:10px}.tpli .il p{text-align:center;font-weight:700}.tpli .il .c{color:#333}
+.dt{letter-spacing:2px;color:var(--a);font-size:14px}.dt s{text-decoration:none;color:var(--g)}
+.tpli .rx{padding:22px 40px 30px 36px}
+.tpli .rx h3{display:table;background:var(--a);color:#fff;border-radius:26px;padding:8px 30px;font-size:20px;letter-spacing:.02em;margin:16px 0 12px;box-shadow:6px 0 0 var(--g)}
+.tpli .if{position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(176deg,transparent 0 30%,var(--g) 30% 38%,var(--a) 38%);color:#fff;padding:78px 48px 0;letter-spacing:.1em;text-transform:uppercase;font-size:12px}
+.sd.j{grid-template-columns:322px 1fr}.sd.j aside{padding:36px 28px}.sd.j aside img.ph{width:210px;height:210px;border-width:10px}
+.sd.j aside h3{border:0;font-size:22px;letter-spacing:0;text-transform:none;margin:30px 0 14px}
+.sd.j .br i{background:transparent;border:2px solid #fff;height:10px;border-radius:6px;padding:1px}.sd.j .br u{border-radius:4px}
+.sd.j main{padding:48px 38px}.sd.j main h1{text-transform:none;font-size:54px;letter-spacing:0;line-height:1.05}.sd.j main h1 span{font-weight:300}
+.sd.j .tt{font-size:22px;letter-spacing:0;font-weight:300;color:#111;margin-top:18px}
+.sd.j main h3{background:var(--g);border:0;display:table;border-radius:0 26px 26px 0;padding:10px 28px 10px 24px;font-size:19px;letter-spacing:0;text-transform:none;margin:24px 0 14px -54px;color:#06122b}
+.sd.j .it{border-left:0;padding-left:22px;margin-left:0}.sd.j .it:before{left:0;background:var(--g)}
+@media print{
+ body{background:#fff}header,.panel,.note,#left{display:none!important}
+ .wrap{display:block;padding:0}#stage{overflow:visible}#scaler{transform:none!important}
+ .page{box-shadow:none;margin:0;break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ @page{size:A4;margin:0}}
+</style>
+</head>
+<body>
+<header>
+ <h1>📄 Pembuat CV Profesional</h1>
+ <button class="pri" id="dl">⬇ Unduh PDF</button>
+</header>
+<div class="wrap">
+ <div id="left">
+  <div class="panel"><h2>Model CV</h2>
+   <div class="tpls" id="tpls">
+    <button data-t="m" class="on">Modern</button><button data-t="k">Klasik</button><button data-t="n">Minimalis</button><button data-t="a">Navy Pro</button><button data-t="b">Charcoal Emas</button><button data-t="c">Hijau Kreatif</button><button data-t="d">Foto Samping</button><button data-t="e">Navy Emas</button><button data-t="f">Hijau Sage</button><button data-t="g">Coklat Elegan</button><button data-t="h">Navy Arch</button><button data-t="i">Biru Geometris</button><button data-t="j">Kuning Navy</button>
+   </div>
+   <label>Warna aksen</label><input type="color" id="color" value="#1e5eff" style="height:38px;padding:2px">
+  </div>
+  <div class="panel"><h2>Data diri</h2>
+   <label>Foto profil</label><input type="file" id="photo" accept="image/*">
+   <label>Nama lengkap</label><input data-f="name" value="Rina Kartika">
+   <label>Jabatan / posisi dilamar</label><input data-f="title" value="Marketing Manager">
+   <div class="row"><div><label>Email</label><input data-f="email" value="rina@email.com"></div><div><label>Telepon</label><input data-f="phone" value="0812-3456-7890"></div></div>
+   <label>Alamat</label><input data-f="addr" value="Bekasi, Jawa Barat">
+   <label>Ringkasan profil</label><textarea data-f="sum">Profesional pemasaran dengan pengalaman 6 tahun dalam strategi digital, manajemen tim, dan peningkatan penjualan.</textarea>
+  </div>
+  <div class="panel"><h2>Pengalaman kerja</h2><div id="expL"></div><button class="sm" id="addE">+ Tambah pengalaman</button></div>
+  <div class="panel"><h2>Pendidikan</h2><div id="eduL"></div><button class="sm" id="addD">+ Tambah pendidikan</button></div>
+  <div class="panel"><h2>Keahlian &amp; bahasa</h2>
+   <label>Keahlian (pisahkan koma, level opsional: SEO:90)</label><input data-f="skills" value="SEO:90, Google Ads:85, Analitik Data:80, Kepemimpinan:75">
+   <label>Bahasa (level opsional: Inggris:85)</label><input data-f="langs" value="Indonesia:100, Inggris:85, Mandarin:50">
+   <label>Website / LinkedIn</label><input data-f="website" value="linkedin.com/in/rinakartika">
+   <label>Minat (pisahkan koma)</label><input data-f="interests" value="Membaca, Traveling, Musik">
+   <label>Sertifikasi (satu per baris)</label><textarea data-f="certs">Google Digital Garage – Fundamental Pemasaran Digital
+HubSpot – Content Marketing</textarea>
+   <label>Pencapaian (satu per baris)</label><textarea data-f="ach">Best Marketer Award 2023</textarea>
+  </div>
+  <div class="panel"><h2>Berkas lampiran</h2>
+   <input type="file" id="files" multiple accept="image/*,.pdf,.doc,.docx">
+   <div class="files" id="fileL"></div>
+   <p class="note">Gambar (ijazah, sertifikat, KTP) ditambahkan sebagai halaman lampiran di PDF. Berkas PDF/Word dicantumkan sebagai daftar dokumen pendukung.</p>
+  </div>
+ </div>
+ <div id="stage"><div id="scaler"><div id="pv"></div></div></div>
+</div>
+<script>
+const S={t:'m',color:'#1e5eff',photo:null,files:[],
+ exp:[{role:'Marketing Specialist',org:'PT Maju Jaya',period:'2021 – Sekarang',desc:'Memimpin kampanye digital dan meningkatkan penjualan 40%.'}],
+ edu:[{school:'Universitas Indonesia',degree:'S1 Manajemen',period:'2014 – 2018'}],
+ f:{}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rd=f=>new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)});
+document.querySelectorAll('[data-f]').forEach(e=>{S.f[e.dataset.f]=e.value;e.oninput=()=>{S.f[e.dataset.f]=e.value;draw()}});
+$('#tpls').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.t=b.dataset.t;S.color=TC[S.t];$('#color').value=S.color;document.querySelectorAll('#tpls button').forEach(x=>x.classList.toggle('on',x===b));draw()};
+$('#color').oninput=e=>{S.color=e.target.value;draw()};
+$('#photo').onchange=async e=>{const f=e.target.files[0];S.photo=f?await rd(f):null;draw()};
+$('#files').onchange=async e=>{for(const f of e.target.files){S.files.push({name:f.name,img:f.type.startsWith('image/')?await rd(f):null})}e.target.value='';fl();draw()};
+function fl(){const l=$('#fileL');l.innerHTML='';S.files.forEach((f,i)=>{const d=document.createElement('div');const s=document.createElement('span');s.textContent=(f.img?'🖼 ':'📎 ')+f.name;const b=document.createElement('button');b.className='sm';b.textContent='Hapus';b.onclick=()=>{S.files.splice(i,1);fl();draw()};d.append(s,b);l.append(d)})}
+function list(id,arr,fields,mk){const el=$(id);el.innerHTML='';arr.forEach((o,i)=>{const d=document.createElement('div');d.className='item';fields.forEach(([k,lb,ta])=>{const l=document.createElement('label');l.textContent=lb;const inp=document.createElement(ta?'textarea':'input');inp.value=o[k];inp.oninput=()=>{o[k]=inp.value;draw()};d.append(l,inp)});const b=document.createElement('button');b.className='sm';b.style.marginTop='8px';b.textContent='Hapus';b.onclick=()=>{arr.splice(i,1);list(id,arr,fields);draw()};d.append(b);el.append(d)})}
+const EF=[['role','Posisi'],['org','Perusahaan'],['period','Periode'],['desc','Deskripsi',1]],DF=[['school','Institusi'],['degree','Jurusan / gelar'],['period','Periode']];
+const rl=()=>{list('#expL',S.exp,EF);list('#eduL',S.edu,DF)};
+$('#addE').onclick=()=>{S.exp.push({role:'',org:'',period:'',desc:''});rl();draw()};
+$('#addD').onclick=()=>{S.edu.push({school:'',degree:'',period:''});rl();draw()};
+const csv=s=>(s||'').split(',').map(x=>x.trim().split(':')[0].trim()).filter(Boolean);
+const lv=s=>(s||'').split(',').map(x=>x.trim()).filter(Boolean).map(x=>{const p=x.split(':');return[p[0].trim(),Math.min(100,Math.max(0,parseInt(p[1])||80))]});
+const TC={m:'#1e5eff',k:'#1e5eff',n:'#1e5eff',a:'#0b2150',b:'#1f2733',c:'#0a2a1a',d:'#14213d',e:'#14274e',f:'#7d9378',g:'#2b140f',h:'#1f3555',i:'#0a2f6b',j:'#06122b'};
+function cvHTML(){
+ const f=S.f,ph=S.photo?`<img class="ph" src="${S.photo}" alt="">`:'';
+ const ex=S.exp.map(e=>`<div class="it"><b>${esc(e.role)}</b><small>${esc(e.org)} · ${esc(e.period)}</small><p>${esc(e.desc)}</p></div>`).join('');
+ const ed=S.edu.map(e=>`<div class="it"><b>${esc(e.school)}</b><small>${esc(e.degree)} · ${esc(e.period)}</small></div>`).join('');
+ const sk=csv(f.skills).map(x=>`<div class="c">• ${esc(x)}</div>`).join(''),lg=csv(f.langs).map(x=>`<div class="c">• ${esc(x)}</div>`).join('');
+ const ct=[f.email,f.phone,f.addr,f.website].filter(Boolean);const ctl=ct.map(c=>`<div class="c">${esc(c)}</div>`).join(''),bars=s=>lv(s).map(([a,b])=>`<div class="br"><span>${esc(a)}</span><i><u style="width:${b}%"></u></i></div>`).join(''),sb=bars(f.skills),lb=bars(f.langs),ln=s=>(s||'').split('\n').map(x=>x.trim()).filter(Boolean).map(x=>`<div class="c">• ${esc(x)}</div>`).join(''),crS=f.certs?`<h3>Sertifikasi</h3>${ln(f.certs)}`:'',achS=f.ach?`<h3>Pencapaian</h3>${ln(f.ach)}`:'',nw=(f.name||'').trim().split(/\s+/),n1=nw.shift()||'',n2=nw.join(' ');
+ const sum=f.sum?`<h3>Profil</h3><p>${esc(f.sum)}</p>`:'';
+ const docs=S.files.length?`<h3>Dokumen pendukung</h3>`+S.files.map(x=>`<div class="c">• ${esc(x.name)}</div>`).join(''):'';
+ const main=`${sum}<h3>Pengalaman kerja</h3>${ex}<h3>Pendidikan</h3>${ed}`;
+ let h;
+ if(S.t=='m')h=`<div class="tplm"><aside>${ph}<h3>Kontak</h3>${ct.map(c=>`<div class="c">${esc(c)}</div>`).join('')}<h3>Keahlian</h3>${sk}<h3>Bahasa</h3>${lg}${docs}</aside><main><h1>${esc(f.name)}</h1><div class="tt">${esc(f.title)}</div>${main}</main></div>`;
+ else if(S.t=='k')h=`<div class="tplk"><div class="hd">${ph}<h1>${esc(f.name)}</h1><div class="tt">${esc(f.title)}</div><div class="ct">${ct.map(esc).join(' &nbsp;|&nbsp; ')}</div></div>${main}<h3>Keahlian</h3><p>${csv(f.skills).map(esc).join(' · ')}</p><h3>Bahasa</h3><p>${csv(f.langs).map(esc).join(' · ')}</p>${docs}</div>`;
+ else if(S.t=='n')h=`<div class="tpln"><div class="hd">${ph}<div><h1>${esc(f.name)}</h1><div class="tt">${esc(f.title)}</div><div class="ct">${ct.map(esc).join(' · ')}</div></div></div><div class="bd"><div>${main}</div><div><h3>Keahlian</h3>${sk}<h3>Bahasa</h3>${lg}${docs}</div></div></div>`;
+ if(S.t=='a')h=`<div class="sd tl" style="--g:#fff"><aside>${ph}<h3>Tentang saya</h3><p>${esc(f.sum)}</p><h3>Kontak</h3>${ctl}<h3>Keahlian</h3>${sb}<h3>Bahasa</h3>${lb}${f.interests?`<h3>Minat</h3><p>${csv(f.interests).map(esc).join(' · ')}</p>`:''}${docs}</aside><main><h1>${esc(f.name)}</h1><div class="tt">${esc(f.title)}</div><h3>Pendidikan</h3>${ed}<h3>Pengalaman kerja</h3>${ex}${crS}${achS}</main></div>`;
+if(S.t=='b')h=`<div class="sd s" style="--g:#d4a05a;--h:#c8893b"><aside>${ph}<h3>Kontak</h3>${ctl}<h3>Keahlian</h3>${sk}${crS}<h3>Bahasa</h3>${lg}${docs}</aside><main><h1>${esc(f.name)}</h1><div class="tt">${esc(f.title)}</div>${main}${achS}</main></div>`;
+if(S.t=='d')h=`<div class="sd d tl" style="--g:#fff"><aside>${ph}<div class="pd"><h1>${esc(f.name)}</h1><div class="tt">${esc(f.title)}</div><h3>Kontak</h3>${ctl}<h3>Bahasa</h3>${lb}${docs}</div></aside><main>${sum}<h3>Pengalaman kerja</h3>${ex}<h3>Pendidikan</h3>${ed}<h3>Keahlian</h3><div class="xg">${sb}</div>${crS}</main></div>`;
+if(S.t=='e')h=`<div class="sd s tl" style="--g:#c9a24d;--h:#14274e"><aside>${ph}<h3>Kontak</h3>${ctl}<h3>Pendidikan</h3>${ed}<h3>Keahlian</h3>${sb}<h3>Bahasa</h3>${lb}${docs}</aside><main><div style="text-align:center"><h1>${esc(f.name)}</h1><div class="tt" style="color:#c9a24d">${esc(f.title)}</div></div>${sum}<h3>Pengalaman kerja</h3>${ex}${crS}${achS}</main></div>`;
+if(S.t=='c')h=`<div class="tplg" style="--g:#b5bf8f"><div class="gh"><div><h1>${esc(n1)}</h1><div class="ln">${esc(n2)}</div><div class="tt">${esc(f.title)}</div></div>${ph}</div><div class="ab"><span class="pl">Tentang saya</span><p>${esc(f.sum)}</p></div><div class="cl"><div class="l"><span class="pl">Keahlian</span>${lv(f.skills).map(([a,b])=>`<div class="sr"><span>${esc(a)}</span><span>${b}%</span></div>`).join('')}<span class="pl">Pendidikan</span>${ed}<span class="pl">Bahasa</span><div class="dg">${lv(f.langs).map(([a,b])=>`<div>${esc(a)}<div class="dn" style="--p:${b}"><b>${b}%</b></div></div>`).join('')}</div><span class="pl">Kontak</span>${ctl}${docs}</div><div class="r"><span class="pl">Pengalaman</span>${ex}${f.certs?`<span class="pl">Sertifikasi</span>${ln(f.certs)}`:''}</div></div></div>`;
+if(S.t=='f')h=`<div class="sd f" style="--g:#f5e9b8;--h:var(--a)"><aside>${ph}<h3>Kontak</h3>${ctl}<h3>Keahlian</h3>${sk}${docs}</aside><main><h1>${esc(f.name)}</h1><div class="tt">${esc(f.title)}</div>${main}${crS}${achS}</main></div>`;
+if(S.t=='g')h=`<div class="tplb" style="--g:#b89b7a"><div class="bh"><div><h1>${esc(f.name)}</h1><div class="tt">${esc(f.title)}</div></div>${ph}</div><div class="bg"><div class="bl"><div class="bc">${ctl}</div><div class="bd2"><h3>Pendidikan</h3>${ed}<h3>Keahlian</h3>${sb}<h3>Bahasa</h3>${lb}${docs}</div></div><div class="rx tl">${sum}<h3>Pengalaman kerja</h3>${ex}${crS}${achS}</div></div></div>`;
+if(S.t=='h')h=`<div class="tplh"><div class="hh"><div class="hn"><h1><span>${esc(n1)}</span><br><b>${esc(n2)}</b></h1><div class="tt">${esc(f.title)}</div></div><div class="hs"></div>${ph}</div><div class="hb"><div class="hl"><h3>Tentang saya</h3><p>${esc(f.sum)}</p><h3>Kontak</h3>${ctl}<h3>Keahlian</h3>${sk}<h3>Bahasa</h3><div class="dg">${lv(f.langs).map(([a,b])=>`<div>${esc(a)}<div class="dn" style="--p:${b}"><b>${b}%</b></div></div>`).join('')}</div>${docs}</div><div class="rx tl"><h3>Pengalaman</h3>${ex}<h3>Pendidikan</h3>${ed}${crS}${achS}</div></div></div>`;
+if(S.t=='i'){const dts=lv(f.skills).map(([a,b])=>{const k=Math.round(b/100*6);return`<div class="sr"><b>${esc(a)}</b><span class="dt">${'●'.repeat(k)}<s>${'●'.repeat(6-k)}</s></span></div>`}).join('');h=`<div class="tpli" style="--g:#12b5ea"><div class="ih"><div class="in"><h1>${esc(f.name)}</h1><div class="tt">${esc(f.title)}</div></div></div>${ph}<div class="ib"><div class="il"><h3>Kontak</h3>${ctl}<h3>Keahlian</h3>${dts}${f.interests?`<h3>Hobi</h3><p>${csv(f.interests).map(esc).join(', ')}</p>`:''}${docs}</div><div class="rx tl"><h3>Tentang saya</h3><p>${esc(f.sum)}</p><h3>Pendidikan</h3>${ed}<h3>Pengalaman</h3>${ex}${crS}${achS}</div></div><div class="if">${esc(f.website||'')}</div></div>`}
+if(S.t=='j')h=`<div class="sd j tl" style="--g:#ffb92e;--h:#06122b"><aside>${ph}<h3>Kontak</h3>${ctl}<h3>Keahlian</h3>${sb}${docs}</aside><main><h1><b>${esc(n1)}</b><br><span>${esc(n2)}</span></h1><div class="tt">${esc(f.title)}</div>${main}${crS}${achS}</main></div>`;
+const lamp=S.files.filter(x=>x.img).map(x=>`<div class="page lamp"><h2>Lampiran: ${esc(x.name)}</h2><img src="${x.img}" alt=""></div>`).join('');
+ return `<div class="page cv" style="--a:${S.color}">${h}</div>${lamp}`;
+}
+function fit(){const w=$('#stage').clientWidth,k=Math.min(1,w/794),s=$('#scaler');s.style.transform=`scale(${k})`;$('#stage').style.height=(s.offsetHeight*k)+'px'}
+function draw(){$('#pv').innerHTML=cvHTML();fit()}
+addEventListener('resize',fit);
+$('#dl').onclick=async()=>{
+ const btn=$('#dl');btn.disabled=true;btn.textContent='Membuat PDF…';
+ try{
+  const dls=await claude.use('downloads');
+  if(!dls){alert_('Unduhan tidak tersedia di tampilan ini. Gunakan menu Export → PDF pada artifact.');return}
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px';box.innerHTML=cvHTML();document.body.append(box);
+  const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});let first=true;
+  for(const pg of box.querySelectorAll('.page')){
+   pg.style.margin='0';pg.style.boxShadow='none';
+   const H=Math.ceil(pg.offsetHeight/1123)*1123;pg.style.minHeight=H+'px';
+   const sub=pg.firstElementChild;if(sub&&pg.classList.contains('cv'))sub.style.minHeight=H+'px';
+   const c=await html2canvas(pg,{scale:2,useCORS:true,backgroundColor:'#fff'});
+   const n=Math.round(H/1123),ph=c.height/n;
+   for(let i=0;i<n;i++){
+    const s=document.createElement('canvas');s.width=c.width;s.height=ph;s.getContext('2d').drawImage(c,0,i*ph,c.width,ph,0,0,c.width,ph);
+    if(!first)pdf.addPage();first=false;pdf.addImage(s.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297);
+   }
+  }
+  box.remove();
+  const nm=(S.f.name||'CV').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')||'CV';
+  await dls.save({filename:`CV_${nm}.pdf`,data:pdf.output('blob')});
+ }catch(e){if(!e||e.code!=='declined')alert_('Gagal membuat PDF. Coba lagi atau gunakan Export → PDF pada artifact.')}
+ finally{btn.disabled=false;btn.textContent='⬇ Unduh PDF'}
+};
+function alert_(m){let n=document.getElementById('msg');if(!n){n=document.createElement('p');n.id='msg';n.className='note';n.style.padding='0 20px';document.querySelector('header').after(n)}n.textContent=m}
+rl();draw();
+</script>
+</body>
+</html>
