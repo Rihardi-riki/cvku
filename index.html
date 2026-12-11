@@ -2,9 +2,16 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1e5eff">
+<link rel="icon" href="ikon-cvku.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <title>Pembuat CV Profesional</title>
 <meta name="claude:search" content="Aplikasi pembuat CV (resume) profesional berbahasa Indonesia. Isi data diri, pengalaman, pendidikan, keahlian, unggah foto dan berkas lampiran, pilih model CV (Modern, Klasik, Minimalis), lalu unduh sebagai PDF.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat&family=Homemade+Apple&family=Indie+Flower&family=Reenie+Beanie&family=Nanum+Pen+Script&display=swap">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
@@ -140,6 +147,9 @@ button.sm{padding:4px 8px;font-size:12px}
 .sd.j .tt{font-size:22px;letter-spacing:0;font-weight:300;color:#111;margin-top:18px}
 .sd.j main h3{background:var(--g);border:0;display:table;border-radius:0 26px 26px 0;padding:10px 28px 10px 24px;font-size:19px;letter-spacing:0;text-transform:none;margin:24px 0 14px -54px;color:#06122b}
 .sd.j .it{border-left:0;padding-left:22px;margin-left:0}.sd.j .it:before{left:0;background:var(--g)}
+.lt .rl{position:absolute;top:0;bottom:0}.lt .tx{position:relative}
+.lt .mg{position:absolute;left:84px;top:0;bottom:0;width:2px;background:#e59a9a}
+.lt .tx{padding:68px 56px 40px 104px;white-space:pre-wrap;line-height:34px;word-break:break-word}
 @media print{
  body{background:#fff}header,.panel,.note,#left{display:none!important}
  .wrap{display:block;padding:0}#stage{overflow:visible}#scaler{transform:none!important}
@@ -150,10 +160,15 @@ button.sm{padding:4px 8px;font-size:12px}
 <body>
 <header>
  <h1>📄 Pembuat CV Profesional</h1>
- <button class="pri" id="dl">⬇ Unduh PDF</button>
+ <button id="inst" hidden>Instal aplikasi</button><button class="pri" id="dl">⬇ Unduh PDF</button>
 </header>
 <div class="wrap">
- <div id="left">
+ <div id="left"><div class="panel"><h2>Dokumen</h2><div class="tpls" id="modes" style="grid-template-columns:1fr 1fr"><button data-m="cv" class="on">CV</button><button data-m="sr">Surat lamaran</button></div></div>
+<div id="srForm" hidden>
+<div class="panel"><h2>Tujuan surat</h2><div class="row"><div><label>Kota</label><input data-l="city" value="Bekasi"></div><div><label>Tanggal</label><input data-l="date" id="ldate"></div></div><label>Ditujukan kepada</label><input data-l="to" value="HRD Manager"><label>Perusahaan</label><input data-l="co" value="PT Maju Jaya"><label>Alamat perusahaan</label><input data-l="addr" value="Jakarta"><label>Posisi yang dilamar</label><input data-l="pos" value="Marketing Manager"></div>
+<div class="panel"><h2>Isi surat</h2><textarea data-l="body" id="lbody" style="min-height:220px"></textarea><button class="sm" id="auto" style="margin-top:8px">Isi otomatis dari data CV</button><p class="note">Nama dan kontak diambil dari data diri di mode CV. Usahakan isi surat muat 1 halaman.</p></div>
+<div class="panel"><h2>Tulisan tangan &amp; kertas</h2><label>Gaya tulisan</label><select data-l="font"><option value="Caveat">Caveat (rapi)</option><option value="Indie Flower">Indie Flower (santai)</option><option value="Homemade Apple">Homemade Apple (sambung)</option><option value="Reenie Beanie">Reenie Beanie (cepat)</option><option value="Nanum Pen Script">Nanum Pen Script (pena)</option></select><label>Ukuran tulisan</label><input type="range" data-l="size" id="lsize" min="14" max="40" value="28" style="padding:0"><div class="row"><div><label>Warna tinta</label><select data-l="ink"><option value="#1a3fbf">Biru tinta</option><option value="#1b1f2a">Hitam pena</option><option value="#0f2a6b">Biru tua</option></select></div><div><label>Kertas</label><select data-l="paper"><option value="biru">Putih bergaris biru</option><option value="krem">Krem bergaris</option><option value="kuning">Kuning (legal pad)</option><option value="buku">Buku tulis (garis rapat)</option><option value="a4">A4 garis abu tipis</option></select></div></div><label><input type="checkbox" id="inc" style="width:auto"> Sertakan CV setelah surat</label></div>
+</div>
   <div class="panel"><h2>Model CV</h2>
    <div class="tpls" id="tpls">
     <button data-t="m" class="on">Modern</button><button data-t="k">Klasik</button><button data-t="n">Minimalis</button><button data-t="a">Navy Pro</button><button data-t="b">Charcoal Emas</button><button data-t="c">Hijau Kreatif</button><button data-t="d">Foto Samping</button><button data-t="e">Navy Emas</button><button data-t="f">Hijau Sage</button><button data-t="g">Coklat Elegan</button><button data-t="h">Navy Arch</button><button data-t="i">Biru Geometris</button><button data-t="j">Kuning Navy</button>
@@ -236,14 +251,28 @@ const lamp=S.files.filter(x=>x.img).map(x=>`<div class="page lamp"><h2>Lampiran:
  return `<div class="page cv" style="--a:${S.color}">${h}</div>${lamp}`;
 }
 function fit(){const w=$('#stage').clientWidth,k=Math.min(1,w/794),s=$('#scaler');s.style.transform=`scale(${k})`;$('#stage').style.height=(s.offsetHeight*k)+'px'}
-function draw(){$('#pv').innerHTML=cvHTML();fit()}
+S.mode='cv';S.inc=false;S.l={size:28};
+const LH={buku:26,a4:27};const FS={'Caveat':28,'Indie Flower':22,'Homemade Apple':17,'Reenie Beanie':30,'Nanum Pen Script':28};
+document.querySelectorAll('[data-l]').forEach(e=>{S.l[e.dataset.l]=e.value;e.oninput=()=>{S.l[e.dataset.l]=e.value;if(e.dataset.l=='font'||e.dataset.l=='paper'){S.l.size=Math.max(14,Math.round((FS[S.l.font]||28)*(LH[S.l.paper]||34)/34));$('#lsize').value=S.l.size}draw()}});
+$('#ldate').value=S.l.date=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+$('#inc').onchange=e=>{S.inc=e.target.checked;draw()};
+$('#modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;document.querySelectorAll('#modes button').forEach(x=>x.classList.toggle('on',x===b));$('#srForm').hidden=S.mode!='sr';document.querySelectorAll('#left>.panel').forEach((p,i)=>{if(i>0)p.hidden=S.mode=='sr'});draw()};
+const auto=()=>{const f=S.f,l=S.l;$('#lbody').value=l.body=`Berdasarkan informasi lowongan yang saya peroleh, saya bermaksud mengajukan lamaran untuk posisi ${l.pos} di ${l.co}.\n\nSaya ${f.name}. ${f.sum||''} Saya yakin pengalaman dan keahlian saya sesuai dengan kebutuhan perusahaan Bapak/Ibu.\n\nSebagai bahan pertimbangan, saya lampirkan daftar riwayat hidup dan berkas pendukung lainnya. Besar harapan saya untuk dapat diberi kesempatan wawancara agar dapat menjelaskan lebih lanjut.\n\nDemikian surat lamaran ini saya sampaikan. Atas perhatian dan kesempatan yang diberikan, saya ucapkan terima kasih.`;draw()};
+$('#auto').onclick=auto;
+function letterHTML(){const f=S.f,l=S.l,P={biru:['#fff','#b9d3ee',34,0,1,1,104,56],krem:['#fbf4de','#d9c9a3',34,0,1,1,104,56],kuning:['#fff6b0','#9fc3e6',34,0,1,1,104,56],buku:['#e9ecf6','#7b8190',26,0,0,1.5,44,36],a4:['#fff','#c4c4c4',27,36,0,1,48,48]}[l.paper]||['#fff','#b9d3ee',34,0,1,1,104,56];
+const t=[`${l.city}, ${l.date}`,'','Kepada Yth.',l.to,l.co,l.addr].filter((x,i)=>i<3||x);
+t.push('',`Perihal: Lamaran pekerjaan sebagai ${l.pos}`,'','Dengan hormat,','',l.body,'','Hormat saya,','','',f.name,[f.phone,f.email].filter(Boolean).join(' | '));
+return `<div class="page lt" style="background-color:${P[0]}"><i class="rl" style="left:${P[3]}px;right:${P[3]}px;background-image:linear-gradient(transparent ${P[2]-P[5]}px,${P[1]} ${P[2]-P[5]}px);background-size:100% ${P[2]}px"></i>${P[4]?'<i class="mg"></i>':''}<div class="tx" style="padding:${P[2]*2}px ${P[7]}px 40px ${P[6]}px;line-height:${P[2]}px;font-family:'${l.font}',cursive;font-size:${parseInt(l.size)||28}px;color:${l.ink}">${esc(t.join('\n'))}</div></div>`}
+const pages=()=>S.mode=='sr'?letterHTML()+(S.inc?cvHTML():''):cvHTML();
+function draw(){$('#pv').innerHTML=pages();fit()}
+auto();
 addEventListener('resize',fit);
 $('#dl').onclick=async()=>{
  const btn=$('#dl');btn.disabled=true;btn.textContent='Membuat PDF…';
  try{
-  const dls=await claude.use('downloads');
+  const dls=(typeof claude!=='undefined'&&await claude.use('downloads'))||{save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}};
   if(!dls){alert_('Unduhan tidak tersedia di tampilan ini. Gunakan menu Export → PDF pada artifact.');return}
-  const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px';box.innerHTML=cvHTML();document.body.append(box);
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px';if(S.mode=='sr')await document.fonts.load('28px "'+S.l.font+'"');box.innerHTML=pages();document.body.append(box);
   const pdf=new jspdf.jsPDF({unit:'mm',format:'a4'});let first=true;
   for(const pg of box.querySelectorAll('.page')){
    pg.style.margin='0';pg.style.boxShadow='none';
@@ -258,12 +287,19 @@ $('#dl').onclick=async()=>{
   }
   box.remove();
   const nm=(S.f.name||'CV').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'_')||'CV';
-  await dls.save({filename:`CV_${nm}.pdf`,data:pdf.output('blob')});
+  await dls.save({filename:`${S.mode=='sr'?'Surat_Lamaran':'CV'}_${nm}.pdf`,data:pdf.output('blob')});
  }catch(e){if(!e||e.code!=='declined')alert_('Gagal membuat PDF. Coba lagi atau gunakan Export → PDF pada artifact.')}
  finally{btn.disabled=false;btn.textContent='⬇ Unduh PDF'}
 };
 function alert_(m){let n=document.getElementById('msg');if(!n){n=document.createElement('p');n.id='msg';n.className='note';n.style.padding='0 20px';document.querySelector('header').after(n)}n.textContent=m}
 rl();draw();
+</script>
+<script>
+let dp=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').hidden=false});
+$('#inst').onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$('#inst').hidden=true};
+addEventListener('appinstalled',()=>{$('#inst').hidden=true});
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
